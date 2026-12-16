@@ -54,6 +54,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
 
   return (
     <div className="min-h-dvh bg-app-bg pb-8">
+      <div className="mx-auto w-full max-w-2xl">
       <header className="flex items-center gap-3 border-b border-line bg-white px-5 pb-4 pt-5">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lavender-strong text-brand-purple">
           <Icon size={19} strokeWidth={2} aria-hidden="true" />
@@ -141,6 +142,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
         <Link href="/" className="btn btn-secondary mt-8">
           Cerrar y volver
         </Link>
+      </div>
       </div>
     </div>
   );

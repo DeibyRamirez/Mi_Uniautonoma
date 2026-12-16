@@ -14,7 +14,8 @@ export default async function PerfilPage() {
   const initials = getInitials(user.name);
 
   return (
-    <div className="screen">
+    <div className="screen lg:pb-10">
+      <div className="lg:mx-auto lg:max-w-2xl">
       <header>
         <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-ink">
           Perfil
@@ -69,6 +70,7 @@ export default async function PerfilPage() {
       <Link href="/" className="btn btn-secondary mt-5">
         Volver a Hoy
       </Link>
+      </div>
     </div>
   );
 }

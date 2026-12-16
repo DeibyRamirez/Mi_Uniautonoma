@@ -78,7 +78,7 @@ export default function NewsCarousel({ items }: { items: NewsItem[] }) {
       <div
         ref={trackRef}
         onScroll={handleScroll}
-        className="no-scrollbar -mx-5 flex snap-x snap-mandatory overflow-x-auto scroll-smooth"
+        className="no-scrollbar -mx-5 flex snap-x snap-mandatory overflow-x-auto scroll-smooth lg:mx-0"
       >
         {items.map((item, position) => (
           <div
@@ -86,7 +86,7 @@ export default function NewsCarousel({ items }: { items: NewsItem[] }) {
             role="group"
             aria-roledescription="diapositiva"
             aria-label={`Noticia ${position + 1} de ${count}`}
-            className="w-full shrink-0 snap-center px-5"
+            className="w-full shrink-0 snap-center px-5 lg:px-0"
           >
             <NewsCard item={item} />
           </div>

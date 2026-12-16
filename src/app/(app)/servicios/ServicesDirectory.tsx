@@ -133,7 +133,8 @@ export default function ServicesDirectory() {
   }, [tab, query]);
 
   return (
-    <div className="screen">
+    <div className="screen lg:pb-10">
+      <div className="lg:mx-auto lg:max-w-4xl">
       <header className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-ink">
@@ -206,7 +207,7 @@ export default function ServicesDirectory() {
       </div>
 
       {visibleItems.length > 0 ? (
-        <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
           {visibleItems.map((item) => {
             const Icon = item.icon;
             const cardClass =
@@ -274,6 +275,7 @@ export default function ServicesDirectory() {
         Los servicios se abren en sus sitios oficiales. El dominio se muestra
         antes de salir de Mi Uniautónoma.
       </p>
+      </div>
     </div>
   );
 }

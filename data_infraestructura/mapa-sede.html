@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa sede principal</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f4;--p:#fff;--t:#14303d;--m:#8ba0ab}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c23;--p:#172a34;--t:#e6eef2;--m:#587380}}
+body{margin:0;padding:12px;background:var(--bg);color:var(--t);font:16px/1.4 system-ui,sans-serif}
+main{max-width:900px;margin:auto}
+select,button{font:inherit;color:inherit;background:var(--p);border:1px solid var(--m);border-radius:8px;padding:8px;margin:0 4px 8px 0;max-width:100%}
+button[aria-pressed=true]{background:#0b72e7;color:#fff}
+svg{width:100%;background:var(--p);border-radius:12px}
+rect{fill:none;stroke:var(--m);stroke-width:3}
+rect.meta{fill:#ffc94a80}
+text{fill:var(--t);font-size:17px;text-anchor:middle}
+polyline{fill:none;stroke:#0b72e7;stroke-width:9;stroke-linejoin:round;stroke-dasharray:18 12}
+</style></head><body><main>
+<h1>¿A dónde vas?</h1>
+<label>Estoy en <select id="o"></select></label>
+<label>Voy a <select id="d"></select></label>
+<div id="b"></div>
+<svg id="s" viewBox="35 135 1065 590"></svg>
+<ol id="i"></ol>
+</main>
+<script>
+// Coordenadas en píxeles de los planos originales (1152x864)
+const METRO=0; // píxeles por metro. Mide un pasillo real; con 0 no muestra metros
+// r: nombre,x1,y1,x2,y2,puertaX,puertaY    c: líneas de pasillo "x,y x,y"
+const L4="380,720 380,277 832,277 832,210";
+const PISOS={
+1:{r:`Salón 101,68,288,215,360,195,385;Salón 102,222,288,370,360,350,363;Salón 103,68,410,165,480,145,408;Salón 104,171,410,268,480,248,408;Salón 105,274,410,370,480,350,408;Biblioteca,68,167,483,282,462,290;Oficina,490,251,582,328,586,310;Baño M,638,167,769,245,634,225;Baño H,638,251,769,328,634,275;Cafetería,777,167,1084,300,805,303;Salón 106,953,305,1084,383,949,365;Salón 107,953,390,1084,468,949,408;Oficina,953,475,1084,549,949,530;Cafetería central,429,386,811,478,610,383;Auditorio,68,590,811,708,775,587;Recepción,818,628,1084,708,890,660`,
+c:["540,187 610,187 610,355","400,355 610,355 910,355 910,555 910,600","80,385 400,385","400,355 400,385 400,505 400,555 910,555","190,505 400,505","890,660 890,600 910,600 1000,600"]},
+2:{r:`Salón 201,68,358,144,468,125,470;Salón 202,151,358,226,468,207,470;Salón 203,233,358,309,468,290,470;Salón 204,315,358,390,468,372,470;Salón,68,590,203,647,215,605;Salón comercial,68,648,203,708,215,645;Salón,210,653,386,708,230,650;Sala de profesores P,393,590,572,708,390,610;Sala de juntas,579,590,738,708,600,587;Oficina,745,590,908,708,765,587;Oficina,915,590,1084,708,937,587;Oficinas,953,424,1084,510,949,492;Oficina,953,333,1084,417,949,375;Oficina,953,150,1084,326,949,308;Oficina,815,201,945,287,820,290;Profes,623,201,808,287,790,290;Oficina patio,447,354,571,442,550,350`,
+c:["418,290 418,320 418,495 418,553","418,320 595,320 912,320 912,553","595,320 595,290","80,553 297,553 418,553 912,553 1030,553","297,553 297,630","90,495 418,495"]},
+3:{r:`Salón 301,135,244,285,425,262,428;Salón 302,294,244,444,425,420,428;Salón 303,453,244,603,425,580,428;Palomera,612,244,808,425,790,428;Salón 304,135,535,285,705,262,532;Salón 305,294,535,444,705,420,532;Salón 306,453,535,603,705,580,532;Baño M,817,358,1070,527,813,500;Baño H,817,535,1070,705,813,558;Acceso área,47,433,126,527,130,480`,
+c:["130,480 665,480 765,480 765,560","665,480 665,545"]},
+4:{r:`Salón 401,82,182,318,350,322,325;Salón 402,82,357,318,468,322,445;Salón 403,82,476,318,586,322,562;Salón 404,82,594,318,705,322,620;Oficina administrativa,327,182,483,272,350,274;Salón 405,443,348,586,528,468,345;Salón 406,593,348,733,528,618,345;Salón 407,740,348,880,528,765,345;Salón 408,887,182,1070,528,883,210`,c:[L4]},
+5:{r:`Salón 501,82,182,256,405,230,408;Salón 502,263,182,437,405,410,408;Salón 503,444,182,617,405,468,408;Salón 504,82,510,256,715,230,510;Salón 505,263,510,437,715,410,510;Salón 506,444,510,617,715,468,510;Sala TI 1,625,182,823,348,795,350;Sala TI 2,831,182,1070,348,855,350;Sala TI 3,893,356,1070,523,890,380;Sala TI 4,832,531,1070,715,855,528`,
+c:["90,457 650,457 795,457 873,457","650,540 650,457","795,457 795,360"]},
+6:{r:`Salón 601,82,180,320,350,322,325;Salón 602,82,357,320,527,322,505;Salón 603,82,535,320,705,322,565;Salón 604,443,348,586,528,468,345;Salón 605,593,348,733,528,618,345;Salón 606,740,348,880,528,765,345;Salón 607,887,182,1070,528,883,210`,c:[L4]}
+};
+// SUPUESTO, verificar en el edificio: qué escalera conecta con cuál (piso:x,y)
+const ESCALERAS=[["1:1000,600","2:1030,553"],["1:540,187","2:418,290"],["2:595,290","3:665,545"],["3:665,545","4:380,720"],["4:380,720","5:650,540"],["5:650,540","6:380,720"]];
+
+const N={},G={},LUG={},$=id=>document.getElementById(id);
+const nodo=(p,x,y)=>{const k=`${p}:${x},${y}`;N[k]={p,x,y};G[k]??={};return k};
+const unir=(a,b,d=Math.hypot(N[a].x-N[b].x,N[a].y-N[b].y))=>{G[a][b]=d;G[b][a]=d};
+for(const p in PISOS){
+  const P=PISOS[p], seg=[], veces={};
+  for(const linea of P.c){
+    const ks=linea.split(" ").map(s=>nodo(+p,...s.split(",").map(Number)));
+    ks.slice(1).forEach((k,i)=>seg.push([ks[i],k]));
+  }
+  P.salas=P.r.split(";").map(s=>{
+    const [n,...v]=s.split(","), [x1,y1,x2,y2,x,y]=v.map(Number);
+    veces[n]=(veces[n]||0)+1;
+    const id=`${p}-${n}${veces[n]>1?" "+veces[n]:""}`;
+    // conectar la puerta al tramo de pasillo más cercano
+    let m;
+    seg.forEach(([a,b],i)=>{
+      const A=N[a],B=N[b],dx=B.x-A.x,dy=B.y-A.y;
+      const t=Math.max(0,Math.min(1,((x-A.x)*dx+(y-A.y)*dy)/(dx*dx+dy*dy)));
+      const px=Math.round(A.x+t*dx),py=Math.round(A.y+t*dy),d=Math.hypot(x-px,y-py);
+      if(!m||d<m.d)m={i,d,px,py};
+    });
+    const [a,b]=seg[m.i], q=nodo(+p,m.px,m.py), door=nodo(+p,x,y);
+    if(q!==a&&q!==b)seg.splice(m.i,1,[a,q],[q,b]);
+    seg.push([q,door]);
+    LUG[id]={k:door,p:+p,n:id.slice(2)};
+    return {id,n,x1,y1,x2,y2};
+  });
+  seg.forEach(([a,b])=>{if(a!==b)unir(a,b)});
+}
+ESCALERAS.forEach(([a,b])=>unir(a,b,200));
+
+function ruta(a,b){
+  const D={[a]:0},ant={},v=new Set();
+  for(;;){
+    let u;
+    for(const k in D)if(!v.has(k)&&(!u||D[k]<D[u]))u=k;
+    if(!u||u===b)break;
+    v.add(u);
+    for(const k in G[u])if(!(k in D)||D[u]+G[u][k]<D[k]){D[k]=D[u]+G[u][k];ant[k]=u}
+  }
+  const c=[b];
+  while(c[0]!==a&&ant[c[0]])c.unshift(ant[c[0]]);
+  return c[0]===a?c.map(k=>N[k]):[];
+}
+const lado=(a,b)=>{const z=a[0]*b[1]-a[1]*b[0];return z>0?"derecha":z<0?"izquierda":""};
+function textos(c,dest){
+  if(!c.length)return["No hay ruta. Revisa las conexiones."];
+  const t=[];let tr=[];
+  const cerrar=fin=>{
+    const m=[];
+    tr.forEach((s,i)=>{
+      if(i&&s.l<30&&!(fin&&i===tr.length-1))return;
+      const u=m.at(-1);
+      if(u&&u.r+""===s.r+"")u.l+=s.l;else m.push({...s});
+    });
+    const puerta=fin&&m.length>1?m.pop():null;
+    m.forEach((s,i)=>{
+      const g=i?lado(m[i-1].r,s.r):"";
+      t.push((g?`Gira a la ${g} y avanza`:"Avanza")+(METRO?` ${Math.round(s.l/METRO)} m.`:" por el pasillo."));
+    });
+    if(puerta){const g=lado(m.at(-1).r,puerta.r);t.push(`${dest} está ${g?"a tu "+g:"al frente"}.`)}
+    else if(fin)t.push(`Llegaste: ${dest}.`);
+    tr=[];
+  };
+  for(let i=1;i<c.length;i++){
+    const a=c[i-1],b=c[i];
+    if(a.p!==b.p){
+      cerrar();
+      const s=`${b.p>a.p?"Sube":"Baja"} por las escaleras al piso ${b.p}.`;
+      if(/^(Sube|Baja)/.test(t.at(-1)))t[t.length-1]=s;else t.push(s);
+    }else{
+      const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);
+      if(l)tr.push({l,r:Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]});
+    }
+  }
+  cerrar(true);return t;
+}
+let C=[],ver=1;
+for(const s of [$("o"),$("d")])for(const p in PISOS){
+  const g=document.createElement("optgroup");g.label="Piso "+p;
+  PISOS[p].salas.forEach(r=>g.append(new Option(`${LUG[r.id].n} (piso ${p})`,r.id)));
+  s.append(g);
+}
+function pintar(){
+  let h=PISOS[ver].salas.map(r=>`<rect class="${r.id===$("d").value?"meta":""}" x="${r.x1}" y="${r.y1}" width="${r.x2-r.x1}" height="${r.y2-r.y1}"/><text x="${(r.x1+r.x2)/2}" y="${(r.y1+r.y2)/2}" ${r.x2-r.x1<120?'style="font-size:13px"':""}>${r.n}</text>`).join("");
+  const pts=C.filter(n=>n.p===ver);
+  if(pts.length>1)h+=`<polyline points="${pts.map(n=>n.x+","+n.y).join(" ")}"/>`;
+  if(pts.length)h+=`<circle cx="${pts.at(-1).x}" cy="${pts.at(-1).y}" r="11" fill="#0b72e7"/>`;
+  $("s").innerHTML=h;
+  $("b").replaceChildren(...Object.keys(PISOS).map(p=>{
+    const b=document.createElement("button");b.textContent="Piso "+p;
+    b.setAttribute("aria-pressed",+p===ver);b.onclick=()=>{ver=+p;pintar()};return b;
+  }));
+}
+function calcular(){
+  const a=LUG[$("o").value],b=LUG[$("d").value];
+  C=ruta(a.k,b.k);ver=a.p;
+  $("i").innerHTML=(a===b?["Ya estás ahí."]:textos(C,b.n)).map(x=>`<li>${x}</li>`).join("");
+  pintar();
+}
+const q=new URLSearchParams(location.search);
+$("o").value=LUG[q.get("origen")]?q.get("origen"):"1-Recepción";
+$("d").value=LUG[q.get("destino")]?q.get("destino"):"2-Salón 201";
+$("o").onchange=$("d").onchange=calcular;
+calcular();
+</script></body></html>

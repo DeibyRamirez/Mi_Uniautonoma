@@ -104,7 +104,7 @@ export default async function HomePage() {
   const news = await getLatestNews(6);
 
   return (
-    <div className="screen">
+    <div className="screen lg:pb-10">
       <header className="flex items-center justify-between">
         <h1 className="text-[26px] font-bold leading-none tracking-[-0.02em] text-ink">
           Hoy
@@ -121,32 +121,34 @@ export default async function HomePage() {
         </Link>
       </header>
 
-      {/* Tarjeta principal: en lugar de una clase inventada, lleva a DataSAE */}
-      <section className="hero-gradient relative mt-4 overflow-hidden rounded-[22px] p-5 text-white shadow-[0_14px_30px_rgba(59,30,138,0.22)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/[0.07]"
-        />
-        <span className="pill bg-peach-strong text-brand-orange-dark">
-          Próxima clase
-        </span>
-        <h2 className="relative mt-3 max-w-[270px] text-[21px] font-bold leading-[1.18] tracking-[-0.015em]">
-          Tu horario está en DataSAE
-        </h2>
-        <p className="relative mt-1.5 max-w-[270px] text-[12px] leading-[1.5] text-white/80">
-          Consulta tu próxima clase, salón y sede en el sistema académico
-          oficial.
-        </p>
-        <Link
-          href="/servicio/datasae"
-          className="btn btn-white relative mt-4 h-[42px] rounded-[14px] text-[13px]"
-        >
-          Abrir DataSAE
-          <ArrowUpRight size={15} aria-hidden="true" />
-        </Link>
-      </section>
+      <div className="mt-4 grid gap-0 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start lg:gap-6">
+        <div className="min-w-0">
+          {/* Tarjeta principal: en lugar de una clase inventada, lleva a DataSAE */}
+          <section className="hero-gradient relative overflow-hidden rounded-[22px] p-5 text-white shadow-[0_14px_30px_rgba(59,30,138,0.22)] lg:p-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/[0.07]"
+            />
+            <span className="pill bg-peach-strong text-brand-orange-dark">
+              Próxima clase
+            </span>
+            <h2 className="relative mt-3 max-w-[270px] text-[21px] font-bold leading-[1.18] tracking-[-0.015em] lg:max-w-[400px] lg:text-[26px]">
+              Tu horario está en DataSAE
+            </h2>
+            <p className="relative mt-1.5 max-w-[270px] text-[12px] leading-[1.5] text-white/80 lg:max-w-[380px] lg:text-[13px]">
+              Consulta tu próxima clase, salón y sede en el sistema académico
+              oficial.
+            </p>
+            <Link
+              href="/servicio/datasae"
+              className="btn btn-white relative mt-4 h-[42px] rounded-[14px] text-[13px] lg:mt-5 lg:w-auto lg:px-6"
+            >
+              Abrir DataSAE
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          </section>
 
-      {/* Evaluación Docente */}
+          {/* Evaluación Docente */}
       <Link
         href="/evaluacion"
         className="mt-3 flex items-center gap-3 rounded-[20px] bg-peach p-3.5 transition active:scale-[0.995]"
@@ -167,28 +169,33 @@ export default async function HomePage() {
         </span>
       </Link>
 
-      {/* Carnet y Servicios */}
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <QuickActionCard
-          icon={IdCard}
-          title="Carnet digital"
-          subtitle="Consulta en DataSAE"
-          href="/carnet"
-          cta="Abrir"
-          variant="orange"
-        />
-        <QuickActionCard
-          icon={LayoutGrid}
-          title="Servicios"
-          subtitle="Todo en un lugar"
-          href="/servicios"
-          cta="Abrir"
-          variant="purple"
-        />
-      </div>
+          {/* Carnet y Servicios */}
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <QuickActionCard
+              icon={IdCard}
+              title="Carnet digital"
+              subtitle="Consulta en DataSAE"
+              href="/carnet"
+              cta="Abrir"
+              variant="orange"
+            />
+            <QuickActionCard
+              icon={LayoutGrid}
+              title="Servicios"
+              subtitle="Todo en un lugar"
+              href="/servicios"
+              cta="Abrir"
+              variant="purple"
+            />
+          </div>
+        </div>
 
-      {/* Accesos rápidos */}
-      <section aria-labelledby="quick-access-title" className="mt-5">
+        <div className="min-w-0">
+          {/* Accesos rápidos */}
+          <section
+            aria-labelledby="quick-access-title"
+            className="mt-5 lg:mt-0"
+          >
         <h2
           id="quick-access-title"
           className="text-[16px] font-bold tracking-[-0.01em] text-ink"
@@ -292,7 +299,9 @@ export default async function HomePage() {
             </a>
           </div>
         )}
-      </section>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -24,7 +24,8 @@ export default function TramitesView() {
   const [tab, setTab] = useState<TabId>("activos");
 
   return (
-    <div className="screen">
+    <div className="screen lg:pb-10">
+      <div className="lg:mx-auto lg:max-w-2xl">
       <header className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-ink">
@@ -172,6 +173,7 @@ export default function TramitesView() {
         Las solicitudes se gestionan en NOVA. El seguimiento automático se
         habilita con la API de NOVA.
       </p>
+      </div>
     </div>
   );
 }

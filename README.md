@@ -58,7 +58,7 @@ La app es una **PWA**: no hay APK ni tienda; se instala desde el navegador y que
 | 01 Login | `/login` | Réplica visual; acceso demo con correo institucional y Google deshabilitado. |
 | 02 Hoy / Mi Día | `/` | Tarjeta principal con CTA a DataSAE, Evaluación Docente, Carnet, Servicios, Accesos rápidos y **carrusel de Noticias** (una tarjeta a la vez, swipe, flechas, indicadores y avance automático pausable) desde WordPress. |
 | 03 Carnet digital | `/carnet` | Pantalla puente al carnet oficial en DataSAE. Sin foto ni QR propios (el carnet real vive en DataSAE; el torniquete usa RFID). |
-| 04 Mapa / ¿Dónde es mi clase? | — | **Fuera por ahora** (se decidió no depender de Google Maps y modelar la planta física más adelante). |
+| 04 Mapa / ¿Dónde es mi clase? | `/mapa` | Mapa interno de la sede (sin Google Maps ni costo de API): 6 pisos, 69 espacios, ruta paso a paso con escaleras y llegada, plano con zoom/arrastre y enlaces profundos `?origen=&destino=`. Pestaña propia en la navegación. |
 | 05 Servicios | `/servicios` | Directorio con búsqueda, pestañas Todos/Bienestar y tarjetas de servicios. Activos: Moodle, Autoservicio/DataSAE, NOVA y Evadocente; el resto “Próximamente”. |
 | 06 Trámites | `/tramites` | Accesos a NOVA: PQRS, Mesa de ayuda y “Nueva solicitud”. Pestaña Historial con estado vacío honesto (la API de NOVA aún no existe). |
 | 07 Evaluación Docente | `/evaluacion` | Tarjeta y enlace a Evadocente. Badge “Ventana por confirmar”. No almacena respuestas. |
@@ -86,9 +86,18 @@ Las noticias se piden al servidor con `_embed=1&per_page=6` y se revalidan cada 
 
 La PWA **no usa WebView ni iframes**: Moodle, DataSAE, NOVA y Evadocente se abren en una pestaña nueva del navegador con su dominio oficial visible. Es la decisión acordada con TI (deep links hacia sistemas oficiales) y evita romper logins, cookies o cabeceras de seguridad de los portales institucionales. Moodle, DataSAE y NOVA pasan por una pantalla de salida (`/servicio/[slug]`) que muestra el dominio y el botón **Abrir**; PQRS, Mesa de ayuda y Evadocente abren el enlace directo en pestaña nueva.
 
+## Mapa interno de la sede
+
+- Motor y datos en `src/lib/campus-map/` (`data.ts` con pisos, salones, pasillos y escaleras; `routing.ts` con el grafo, Dijkstra e indicaciones). Sin dependencias externas ni peticiones de red.
+- Ruta `/mapa`: selectores de origen y destino agrupados por piso, plano SVG con pestañas de piso, zoom, arrastre y marcadores A/B, e indicaciones paso a paso con llegada explícita.
+- Enlaces profundos con slugs estables: `/mapa?origen=p1-recepcion&destino=p2-salon-201`. También se aceptan los identificadores antiguos del HTML (`1-Recepción`, `2-Salón 201`).
+- **Datos preliminares:** los nombres/ubicaciones marcados con `pending: true` (oficinas repetidas, nombres truncados) y las 6 conexiones de escaleras heredadas del HTML original están por confirmar en la sede. Hasta validarlos, la pantalla muestra el aviso correspondiente.
+- El HTML original `data_infraestructura/mapa-sede.html` se conserva como referencia; la app no lo incrusta.
+- La interfaz es responsive: en móvil conserva el diseño de app con navegación inferior; en escritorio (≥1024 px) usa barra lateral fija, contenido más amplio y el mapa en dos columnas.
+
 ## PWA
 
-- `src/app/manifest.ts`: nombre, colores, iconos (192, 512, maskable), `display: standalone`.
+- `src/app/manifest.ts`: nombre, colores, iconos (192, 512, maskable), `display: standalone` y orientación libre (`any`) para aprovechar escritorio y tablet.
 - `public/sw.js`: precarga `/offline`, manifest e iconos; navegación red-primero con fallback offline; caché de estáticos e imágenes (`VERSION = miu-pwa-v2`).
 - `public/icons/`: iconos generados con la paleta del prototipo.
 - `public/images/logo-uniautonoma-white.png`: logo oficial en blanco sobre transparente, obtenido de `Referencias/UI/Recurso 5.png`; se usa en Login (esquina superior derecha) y en la tarjeta de Carnet (centro inferior), como en el prototipo.
@@ -106,11 +115,11 @@ pnpm test
 pnpm build
 ```
 
-Pruebas actuales (Vitest): registro de enlaces, mapeo de noticias WordPress, sesión demo, tarjeta de noticia y origen público detrás de túnel.
+Pruebas actuales (Vitest): registro de enlaces, mapeo de noticias WordPress, sesión demo, tarjeta de noticia, origen público detrás de túnel, motor del mapa (matriz completa 69×69 de rutas y llegada a cada sitio) y vista del mapa (selectores, pisos, zoom, enlaces).
 
 ## Fuera de alcance por ahora
 
-- Mapas y planta física (no se instaló ninguna librería de mapas).
+- Mapas externos (Google Maps u otros) y verificación en campo de la planta física; el mapa interno usa datos preliminares por confirmar.
 - Google OAuth real y JWT de NOVA.
 - Notas, horario, carnet con foto o QR nativos (viven en DataSAE; no hay API).
 - Estados reales de trámites (API a medida de NOVA pendiente).

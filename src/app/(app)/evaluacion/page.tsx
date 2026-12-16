@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 
 export default function EvaluacionPage() {
   return (
-    <div className="screen">
+    <div className="screen lg:pb-10">
+      <div className="lg:mx-auto lg:max-w-2xl">
       <header className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-[25px] font-bold leading-tight tracking-[-0.02em] text-ink">
@@ -78,6 +79,7 @@ export default function EvaluacionPage() {
       <Link href="/" className="btn btn-secondary mt-5">
         Volver a Hoy
       </Link>
+      </div>
     </div>
   );
 }

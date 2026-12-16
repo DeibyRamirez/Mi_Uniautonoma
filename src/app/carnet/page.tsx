@@ -23,7 +23,8 @@ export default async function CarnetPage() {
   await requireUser();
 
   return (
-    <div className="screen screen-pad-bottom pb-8">
+    <div className="screen screen-pad-bottom pb-8 lg:pb-12">
+      <div className="lg:mx-auto lg:max-w-3xl">
       <header className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-[25px] font-bold leading-tight tracking-[-0.02em] text-ink">
@@ -121,6 +122,7 @@ export default async function CarnetPage() {
       <Link href="/" className="btn btn-secondary mt-5">
         Volver a Hoy
       </Link>
+      </div>
     </div>
   );
 }
