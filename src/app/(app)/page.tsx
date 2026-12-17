@@ -46,8 +46,8 @@ const QUICK_ACCESS: QuickAccess[] = [
   },
   {
     title: "Biblioteca",
-    subtitle: "Próximamente",
-    href: null,
+    subtitle: "Catálogo y recursos",
+    href: "/servicio/biblioteca",
     icon: Library,
   },
   {

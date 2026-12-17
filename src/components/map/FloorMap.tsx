@@ -41,9 +41,11 @@ const COLORS = {
   white: "#ffffff",
 };
 
-const ZOOM_LEVELS = [1, 1.75, 2.5, 3] as const;
+const ZOOM_LEVELS = [0.6, 0.8, 1, 1.75, 2.5, 3] as const;
 /** Tamaño mínimo en pantalla para mostrar la etiqueta dentro del salón. */
-const MIN_SCREEN_FONT = 7.5;
+const INITIAL_ZOOM = 0.7;
+
+const MIN_SCREEN_FONT = 0.8;
 
 function widenBounds(bounds: Bounds, padding: number): Bounds {
   return {
@@ -251,7 +253,7 @@ export default function FloorMap({ layout, route }: FloorMapProps) {
     center: [number, number];
   } | null>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(INITIAL_ZOOM);
   const [center, setCenter] = useState<[number, number] | null>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -372,8 +374,8 @@ export default function FloorMap({ layout, route }: FloorMapProps) {
   };
 
   const resetView = () => {
-    setZoom(1);
-    setCenter([base.centerX, base.centerY]);
+    setZoom(INITIAL_ZOOM);
+    setCenter(null);
   };
 
   const handlePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {

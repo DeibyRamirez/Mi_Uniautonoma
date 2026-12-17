@@ -44,7 +44,7 @@ export const siteConfig = {
   bibliotecaUrl: "https://biblioteca.uniautonoma.edu.co/",
 } as const;
 
-export const SERVICE_SLUGS = ["moodle", "datasae", "nova"] as const;
+export const SERVICE_SLUGS = ["moodle", "datasae", "nova", "biblioteca"] as const;
 export type ServiceSlug = (typeof SERVICE_SLUGS)[number];
 
 export interface ExternalService {
@@ -120,6 +120,23 @@ export const SERVICES: Record<ServiceSlug, ExternalService> = {
       "Trámites institucionales",
     ],
     ctaLabel: "Abrir NOVA",
+  },
+
+  biblioteca: {
+    slug: "biblioteca",
+    name: "Biblioteca",
+    domain: hostOf(siteConfig.bibliotecaUrl),
+    url: siteConfig.bibliotecaUrl,
+    eyebrow: "Catálogo y préstamos",
+    heading: "Catálogo y préstamos",
+    summary:
+      "Consulta el catálogo de libros, revistas y recursos digitales, y gestiona tus préstamos en la biblioteca oficial.",
+    bullets: [
+      "Catálogo de libros y revistas",
+      "Recursos digitales y bases de datos",
+      "Gestión de préstamos y reservas",
+    ],
+    ctaLabel: "Abrir Biblioteca",
   },
 };
 
