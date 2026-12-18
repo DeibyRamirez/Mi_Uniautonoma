@@ -4,7 +4,7 @@ import { formatNewsDate, type NewsItem } from "@/lib/news";
 /** Tarjeta de noticia del portal institucional (enlace externo, sin WebView). */
 export default function NewsCard({ item }: { item: NewsItem }) {
   return (
-    <article className="card h-full w-full overflow-hidden rounded-[20px]">
+    <article className="card card-interactive card-interactive--hint h-full w-full overflow-hidden rounded-[20px]">
       <a
         href={item.link}
         target="_blank"

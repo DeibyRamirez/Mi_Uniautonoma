@@ -76,7 +76,7 @@ export default function TramitesView() {
             href={siteConfig.novaPqrsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="card flex items-center gap-3 rounded-[18px] p-4 transition active:scale-[0.995]"
+            className="card card-interactive card-interactive--hint flex items-center gap-3 rounded-[18px] p-4"
           >
             <span className="icon-tile h-10 w-10 rounded-[12px]">
               <MessagesSquare size={18} aria-hidden="true" />
@@ -103,7 +103,7 @@ export default function TramitesView() {
             href={siteConfig.novaHelpdeskUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="card flex items-center gap-3 rounded-[18px] p-4 transition active:scale-[0.995]"
+            className="card card-interactive card-interactive--hint flex items-center gap-3 rounded-[18px] p-4"
           >
             <span className="icon-tile h-10 w-10 rounded-[12px]">
               <LifeBuoy size={18} aria-hidden="true" />

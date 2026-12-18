@@ -352,6 +352,163 @@
     display: block;
     border-radius: 3px;
   }
+
+  /* ==========================================
+     Tarjeta interactiva
+     Feedback claro de "esto se puede tocar" y de
+     "estás a punto de entrar".
+     ========================================== */
+
+  .card-interactive {
+    position: relative;
+    isolation: isolate;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.24s ease,
+      border-color 0.24s ease;
+  }
+
+  /* Halo de marca que aparece al entrar con el puntero. */
+  .card-interactive::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(
+        120% 95% at 10% 0%,
+        rgba(59, 30, 138, 0.11) 0%,
+        rgba(59, 30, 138, 0) 60%
+      ),
+      radial-gradient(
+        95% 85% at 100% 100%,
+        rgba(242, 84, 45, 0.1) 0%,
+        rgba(242, 84, 45, 0) 62%
+      );
+    transition: opacity 0.24s ease;
+  }
+
+  /* El icono reacciona: late un poco y se inclina. */
+  .card-interactive .icon-tile {
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.24s ease;
+  }
+
+  /* Presionar: la tarjeta se hunde. En táctil este es el único feedback. */
+  .card-interactive:active {
+    transform: scale(0.976);
+    box-shadow: 0 3px 10px rgba(59, 30, 138, 0.1);
+    transition-duration: 0.09s;
+  }
+
+  .card-interactive:active .icon-tile {
+    transform: scale(0.94);
+    transition-duration: 0.09s;
+  }
+
+  /* Solo en dispositivos con puntero fino: el hover no debe quedarse pegado
+     en pantallas táctiles. */
+  @media (hover: hover) and (pointer: fine) {
+    .card-interactive:hover {
+      transform: translateY(-3px);
+      border-color: rgba(59, 30, 138, 0.28);
+      box-shadow:
+        0 16px 34px rgba(59, 30, 138, 0.16),
+        0 4px 10px rgba(59, 30, 138, 0.07);
+    }
+
+    .card-interactive:hover::before {
+      opacity: 1;
+    }
+
+    .card-interactive:hover .icon-tile {
+      transform: scale(1.09) rotate(-3deg);
+      box-shadow: 0 6px 14px rgba(59, 30, 138, 0.18);
+    }
+
+    .card-interactive--hint:hover::after {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+  }
+
+  /* Teclado: mismo realce, con anillo visible. */
+  .card-interactive:focus-visible {
+    outline: 2px solid var(--color-brand-orange);
+    outline-offset: 3px;
+    transform: translateY(-3px);
+    border-color: rgba(59, 30, 138, 0.28);
+    box-shadow:
+      0 16px 34px rgba(59, 30, 138, 0.16),
+      0 4px 10px rgba(59, 30, 138, 0.07);
+  }
+
+  .card-interactive:focus-visible::before {
+    opacity: 1;
+  }
+
+  .card-interactive:focus-visible .icon-tile {
+    transform: scale(1.09) rotate(-3deg);
+    box-shadow: 0 6px 14px rgba(59, 30, 138, 0.18);
+  }
+
+  .card-interactive--hint:focus-visible::after {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+
+  /* Insignia "entrar": flecha diagonal que aparece en la esquina. */
+  .card-interactive--hint::after {
+    content: "";
+    position: absolute;
+    top: 11px;
+    right: 11px;
+    z-index: 2;
+    height: 24px;
+    width: 24px;
+    border-radius: 999px;
+    background-color: var(--color-brand-purple);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7'/%3E%3Cpath d='M9 7h8v8'/%3E%3C/svg%3E");
+    background-size: 13px 13px;
+    background-position: center;
+    background-repeat: no-repeat;
+    box-shadow: 0 6px 14px rgba(59, 30, 138, 0.3);
+    opacity: 0;
+    transform: translate(-4px, 4px) scale(0.82);
+    transition:
+      opacity 0.2s ease,
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Quien pida menos movimiento recibe el mismo contraste, sin desplazamientos. */
+  @media (prefers-reduced-motion: reduce) {
+    .card-interactive,
+    .card-interactive::before,
+    .card-interactive::after,
+    .card-interactive .icon-tile {
+      transition-duration: 0.01ms;
+    }
+
+    .card-interactive:hover,
+    .card-interactive:focus-visible,
+    .card-interactive:active,
+    .card-interactive:hover .icon-tile,
+    .card-interactive:focus-visible .icon-tile,
+    .card-interactive:active .icon-tile {
+      transform: none;
+    }
+
+    .card-interactive:hover::after,
+    .card-interactive:focus-visible::after {
+      transform: none;
+    }
+  }
 }
 
 /* Escritorio ancho: shell con barra lateral fija y contenido amplio.
