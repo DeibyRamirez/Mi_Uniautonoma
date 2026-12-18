@@ -34,8 +34,10 @@ export default async function PerfilPage() {
         </h2>
         <p className="mt-1 break-all text-[11.5px] text-muted">{user.email}</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
-          <span className="pill pill-peach">Sesión de demostración</span>
-          <span className="pill pill-lavender">{user.role}</span>
+          <span className="pill pill-peach">Sesión activa</span>
+          {user.roles.map((role) => (
+            <span key={role} className="pill pill-lavender">{role}</span>
+          ))}
         </div>
       </section>
 

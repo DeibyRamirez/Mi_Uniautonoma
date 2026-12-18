@@ -1,0 +1,79 @@
+# ==========================================
+# MI UNIAUTÓNOMA PWA - Local Development Stack
+# ==========================================
+# Servicios:
+# - keycloak: Simula NOVA (Keycloak real de la universidad)
+# - postgres: Base de datos para Keycloak
+# - pwa: Tu app Next.js (se ejecuta fuera: pnpm dev)
+#
+# Uso:
+#   docker-compose up -d
+#   # Esperar a que Keycloak inicie (~30-60s)
+#   # Configurar realm/client en http://localhost:8080
+#   # Luego: pnpm dev
+#
+# Keycloak Admin: admin / admin
+# Realm: uniautonoma
+# Client: mi-uniautonoma-pwa
+
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: miu-postgres
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - miu-network
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: miu-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME_STRICT: 'false'
+      KC_HOSTNAME_STRICT_HTTPS: 'false'
+      KC_HTTP_ENABLED: 'true'
+      # Importar realm al iniciar
+      KC_IMPORT: /opt/keycloak/data/import
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - miu-network
+
+  # Opcional: Redis para rate limiting / PKCE store en producción
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: miu-redis
+  #   ports:
+  #     - "6379:6379"
+  #   networks:
+  #     - miu-network
+
+networks:
+  miu-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

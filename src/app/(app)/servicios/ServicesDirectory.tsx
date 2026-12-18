@@ -2,20 +2,19 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ExternalLink, Loader2, Search, X, type LucideIcon } from "lucide-react";
 import {
   BookOpen,
   CircleDollarSign,
   GraduationCap,
   Library,
-  Mail,
   MessagesSquare,
-  Search,
-  Sparkles,
   Star,
-  X,
-  type LucideIcon,
+  CircleCheckBig,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getEnabledSystems, buildLaunchUrl, getAccessLabel } from "@/lib/third-party-registry";
 
 type TabId = "todos" | "bienestar";
 
@@ -71,28 +70,19 @@ const ITEMS: DirectoryItem[] = [
     href: "/evaluacion",
     tabs: ["todos"],
   },
-  // {
-  //   id: "leo",
-  //   name: "LEO IA",
-  //   description: "Acompañamiento",
-  //   icon: Sparkles,
-  //   soon: true,
-  //   tabs: ["todos", "bienestar"],
-  // },
-  // {
-  //   id: "correo",
-  //   name: "Correo",
-  //   description: "Cuenta institucional",
-  //   icon: Mail,
-  //   soon: true,
-  //   tabs: ["todos"],
-  // },
   {
     id: "pse",
     name: "PSE",
     description: "Pagos en línea",
     icon: CircleDollarSign,
     soon: true,
+    tabs: ["todos"],
+  },
+  {
+    id: "test-sso-generico",
+    name: "Test SSO Genérico (Validación)",
+    description: "Valida que login_hint + hd funcionan en Google",
+    icon: CircleCheckBig,
     tabs: ["todos"],
   },
 ];
@@ -102,10 +92,16 @@ const TABS: Array<{ id: TabId; label: string }> = [
   { id: "bienestar", label: "Bienestar" },
 ];
 
-export default function ServicesDirectory() {
+interface ServicesDirectoryProps {
+  userEmail: string;
+}
+
+export default function ServicesDirectory({ userEmail }: ServicesDirectoryProps) {
+  const router = useRouter();
   const [tab, setTab] = useState<TabId>("todos");
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [loadingId, setLoadingId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const toggleSearch = () => {
@@ -131,6 +127,42 @@ export default function ServicesDirectory() {
       return inTab && matches;
     });
   }, [tab, query]);
+
+  // Handler para lanzar un sistema externo.
+  // - google-session (NOVA): abre con login_hint y reutiliza la sesión de Google.
+  // - manual (Moodle, DataSAE, Biblioteca…): abre su URL sin pasarle datos.
+  const handleLaunch = async (item: DirectoryItem) => {
+    const system = getEnabledSystems().find((s) => s.id === item.id);
+
+    // Sin sistema registrado, navegación interna.
+    if (!system) {
+      if (item.href) {
+        router.push(item.href);
+      }
+      return;
+    }
+
+    setLoadingId(item.id);
+
+    try {
+      // Auditoría antes de lanzar
+      await fetch("/api/audit/third-party-launch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ thirdPartyId: item.id }),
+        credentials: "same-origin",
+        keepalive: true,
+      });
+    } catch {
+      // No bloquear lanzamiento si falla auditoría
+      console.warn("[ServicesDirectory] Audit log failed");
+    }
+
+    const launchUrl = buildLaunchUrl(system, userEmail);
+    window.open(launchUrl, "_blank", "noopener,noreferrer");
+
+    setLoadingId(null);
+  };
 
   return (
     <div className="screen lg:pb-10">
@@ -210,8 +242,16 @@ export default function ServicesDirectory() {
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
           {visibleItems.map((item) => {
             const Icon = item.icon;
-            const cardClass =
-              "card relative flex min-h-[112px] flex-col rounded-[18px] p-3.5";
+            const system = getEnabledSystems().find((s) => s.id === item.id);
+            const accessLabel = system ? getAccessLabel(system) : null;
+            const isDisabled = item.soon || (!system && !item.href);
+            const isLoading = loadingId === item.id;
+
+            // Las tarjetas deshabilitadas no deben insinuar que se pueden abrir.
+            const cardClass = cn(
+              "card relative flex min-h-[112px] flex-col items-start text-left rounded-[18px] p-3.5",
+              !isDisabled && "card-interactive card-interactive--hint",
+            );
             const content = (
               <>
                 <span className="icon-tile h-9 w-9 rounded-[11px]">
@@ -227,11 +267,35 @@ export default function ServicesDirectory() {
                   <span className="mt-2 inline-flex w-fit items-center rounded-full bg-lavender px-2 py-0.5 text-[9px] font-semibold text-brand-purple/80">
                     Próximamente
                   </span>
-                ) : null}
+                ) : accessLabel ? (
+                  // Sistemas que no vuelven a pedir credenciales.
+                  <div className="mt-2 flex items-center justify-start gap-1.5 text-[10px] font-medium text-muted/70">
+                    <svg
+                      className="w-3.5 h-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span>{accessLabel}</span>
+                  </div>
+                ) : (
+                  // Los demás tienen login propio en su sitio.
+                  <div className="mt-2 flex items-center justify-start gap-1.5 text-[10px] font-medium text-muted/70">
+                    <ExternalLink size={13} aria-hidden="true" />
+                    <span>Login propio</span>
+                  </div>
+                )}
               </>
             );
 
-            if (item.soon || !item.href) {
+            if (isDisabled) {
               return (
                 <div
                   key={item.id}
@@ -243,11 +307,36 @@ export default function ServicesDirectory() {
               );
             }
 
+            // Cualquier sistema registrado abre su sitio oficial; la diferencia
+            // de autenticación la resuelve buildLaunchUrl según `auth`.
+            if (system) {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleLaunch(item)}
+                  disabled={isLoading}
+                  className={cn(
+                    cardClass,
+                    "focus-visible:outline-offset-2 focus-visible:outline-brand-purple"
+                  )}
+                  aria-label={`Abrir ${item.name}`}
+                >
+                  {content}
+                  {isLoading && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-white/80 rounded-[18px]">
+                      <Loader2 className="w-5 h-5 animate-spin text-brand-purple" aria-hidden="true" />
+                    </div>
+                  )}
+                </button>
+              );
+            }
+
             return (
               <Link
                 key={item.id}
-                href={item.href}
-                className={cn(cardClass, "transition active:scale-[0.99]")}
+                href={item.href ?? `#`}
+                className={cardClass}
               >
                 {content}
               </Link>
@@ -272,8 +361,9 @@ export default function ServicesDirectory() {
       ) : null}
 
       <p className="mt-5 px-4 text-center text-[10.5px] leading-[1.6] text-muted">
-        Los servicios se abren en sus sitios oficiales. El dominio se muestra
-        antes de salir de Mi Uniautónoma.
+        Los servicios se abren en sus sitios oficiales. NOVA, Evadocente y
+        Autoservicio reutilizan tu cuenta de Google; Moodle y Biblioteca piden su
+        propio inicio de sesión.
       </p>
       </div>
     </div>
