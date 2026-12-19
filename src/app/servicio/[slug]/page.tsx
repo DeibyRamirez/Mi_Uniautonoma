@@ -79,7 +79,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
 
       <div className="px-5 pt-5">
         <section className="card relative isolate overflow-hidden rounded-[22px] p-5">
-          <DecorativeSquares variant="orange" />
+          {/* <DecorativeSquares variant="orange" /> */}
           <span className="pill pill-peach relative z-10">
             {service.eyebrow}
           </span>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import UniversityMark from '@/components/ui/UniversityMark';
 import { InstallAppLink } from '@/components/pwa/PwaInstall';
 import { getCurrentUser } from '@/lib/auth';
@@ -37,7 +37,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           />
           <div className="relative flex items-start justify-between gap-4">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] bg-brand-orange text-[20px] font-bold leading-none text-white shadow-[0_8px_20px_rgba(242,84,45,0.42)] lg:h-14 lg:w-14 lg:text-[23px]">
-              Mu
+              MiU
             </span>
             <UniversityMark
               className="w-[112px] lg:w-[150px]"
@@ -62,12 +62,18 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       </div>
 
       <div className="relative z-10 -mt-24 px-6 lg:static lg:mx-auto lg:my-auto lg:mt-0 lg:w-full lg:max-w-[520px] lg:px-8 lg:py-12">
-        <div className="card rounded-[24px] px-5 pb-6 pt-6">
+        {/* Tarjeta del formulario: franja naranja superior + sombra azulada */}
+        <div className="card relative overflow-hidden rounded-[24px] border border-[#3a1a8c]/10 px-5 pb-6 pt-7 shadow-[0_18px_40px_-12px_rgba(58,26,140,0.28)]">
+          {/* <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand-orange via-brand-orange to-[#3a1a8c]"
+          /> */}
+
           {/* Error OAuth */}
           {hasOAuthError && (
             <div
               role="alert"
-              className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm"
+              className="mb-4 rounded-lg border border-brand-orange/40 bg-brand-orange/10 p-3 text-sm text-brand-orange-dark"
             >
               <strong>Error de autenticación:</strong>{' '}
               {params.error === 'oauth_failed' && 'No se pudo completar el ingreso con Google.'}
@@ -75,7 +81,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               {params.error === 'invalid_state' && 'Sesión de autenticación expirada o inválida.'}
               {params.error === 'invalid_callback' && 'Respuesta de autenticación inválida.'}
               <br />
-              <a href="/login" className="underline mt-1 inline-block">
+              <a
+                href="/login"
+                className="mt-1 inline-block font-semibold text-[#3a1a8c] underline underline-offset-2 hover:text-brand-orange"
+              >
                 Intentar de nuevo
               </a>
             </div>
@@ -85,7 +94,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <form action="/api/auth/login" method="post" className="mb-6">
             <label
               htmlFor="email"
-              className="text-[11.5px] font-semibold text-ink"
+              className="text-[11.5px] font-semibold text-[#3a1a8c]"
             >
               Correo institucional (Demo)
             </label>
@@ -103,8 +112,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               aria-invalid={hasEmailError || undefined}
               aria-describedby={hasEmailError ? 'email-error' : 'email-help'}
               className={cn(
-                'form-input mt-2',
-                hasEmailError && 'border-brand-orange',
+                'form-input mt-2 border-[#3a1a8c]/25 text-ink placeholder:text-muted/70',
+                'focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/30',
+                hasEmailError && 'border-brand-orange ring-2 ring-brand-orange/20',
               )}
             />
             {hasEmailError ? (
@@ -123,15 +133,18 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               Modo demo: sin contraseña. Solo para desarrollo.
             </p>
 
-            <button type="submit" className="btn btn-outline mt-4 w-full">
+            <button
+              type="submit"
+              className="btn btn-outline mt-4 w-full border-[#3a1a8c] text-[#3a1a8c] transition-colors hover:border-brand-orange hover:bg-brand-orange/10 hover:text-brand-orange-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40"
+            >
               Entrar (Demo)
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>
 
-          <div className="my-4 flex items-center gap-3 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-muted/80">
-            <span className="h-px flex-1 bg-line" />o{' '}
-            <span className="h-px flex-1 bg-line" />
+          <div className="my-4 flex items-center gap-3 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#3a1a8c]/60">
+            <span className="h-px flex-1 bg-[#3a1a8c]/15" />o{' '}
+            <span className="h-px flex-1 bg-[#3a1a8c]/15" />
           </div>
 
           {/* Google OAuth Login - PRINCIPAL */}
@@ -139,10 +152,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <input type="hidden" name="redirect" value={redirectPath} />
             <button
               type="submit"
-              className="btn btn-secondary h-auto min-h-[46px] w-full flex-wrap gap-x-2 gap-y-1 py-2.5 text-[12.5px] items-center justify-center"
+              className="btn h-auto min-h-[46px] w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-[14px] bg-[#3a1a8c] py-2.5 text-[12.5px] font-semibold text-white shadow-[0_8px_20px_rgba(58,26,140,0.28)] transition-colors hover:bg-brand-orange hover:shadow-[0_8px_20px_rgba(242,84,45,0.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50 focus-visible:ring-offset-2"
             >
               <svg
-                className="w-5 h-5"
+                className="h-5 w-5"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
               >
@@ -170,7 +183,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <p className="mt-4 text-center text-[10.5px] leading-[1.6] text-muted">
             Solo estudiantes activos de la Uniautónoma.
             <br />
-            Al continuar aceptas el aviso de privacidad.
+            Al continuar aceptas el{' '}
+            <span className="font-medium text-[#3a1a8c]">aviso de privacidad</span>.
           </p>
         </div>
 
@@ -182,7 +196,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <p className="text-[10.5px] text-muted">
             Una experiencia segura, simple y centrada en ti.
           </p>
-          <p className="mt-1.5 text-[10px] font-medium text-muted/70">
+          <p className="mt-1.5 text-[10px] font-medium text-[#3a1a8c]/70">
             Autenticación institucional vía Google Workspace
           </p>
         </div>

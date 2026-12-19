@@ -212,7 +212,7 @@ export default async function HomePage() {
                   aria-disabled="true"
                   className="card relative isolate flex min-h-[102px] flex-col overflow-hidden rounded-[20px] p-3.5 opacity-80"
                 >
-                  <DecorativeSquares variant="lavender" />
+                  {/* <DecorativeSquares variant="lavender" /> */}
                   <div className="relative z-10 flex items-center gap-2.5">
                     <span className="icon-tile h-9 w-9 rounded-[11px]">
                       <Icon size={17} strokeWidth={2} aria-hidden="true" />
@@ -234,7 +234,7 @@ export default async function HomePage() {
                 href={item.href}
                 className="card card-interactive card-interactive--hint relative isolate flex min-h-[102px] flex-col overflow-hidden rounded-[20px] p-3.5"
               >
-                <DecorativeSquares variant="blue" />
+                {/* <DecorativeSquares variant="blue" /> */}
                 <div className="relative z-10 flex items-center gap-2.5">
                   <span className="icon-tile h-9 w-9 rounded-[11px]">
                     <Icon size={17} strokeWidth={2} aria-hidden="true" />
