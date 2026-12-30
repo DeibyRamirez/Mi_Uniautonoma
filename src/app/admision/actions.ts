@@ -2,9 +2,11 @@
 
 import { randomBytes } from 'node:crypto';
 import { headers } from 'next/headers';
+import { after } from 'next/server';
 import { getDb } from '@/lib/db';
 import { correosSalientes, inscripciones } from '@/lib/db/schema';
 import { inscripcionSchema } from '@/lib/admision/validation';
+import { procesarCorreosPendientes } from '@/lib/email/outbox';
 import {
   obtenerMunicipiosPorIds,
   obtenerProgramaPublicado,
@@ -237,6 +239,16 @@ export async function enviarInscripcion(
           nivel: programa.nivel,
           homologacion: data.requiereHomologacion,
         },
+      });
+
+      // Envío inmediato del correo encolado (no bloquea ni hace fallar la
+      // respuesta). Si falla, el cron diario /api/cron/correos lo reintenta.
+      after(async () => {
+        try {
+          await procesarCorreosPendientes({ limite: 5 });
+        } catch (error) {
+          console.error('[Admisión] Error enviando correo de inscripción:', error);
+        }
       });
 
       return {

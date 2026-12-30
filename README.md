@@ -73,7 +73,7 @@ La app es una **PWA**: no hay APK ni tienda; se instala desde el navegador y que
 
 ## Correos (Resend) y pago de inscripción
 
-- Al enviar una inscripción se encola un correo en `correos_salientes` (patrón outbox, en la misma transacción que la inscripción). El envío se procesa con `pnpm correos:procesar` o con el cron `/api/cron/correos` (cada 5 minutos en `vercel.json`), usando **Resend**.
+- Al enviar una inscripción se encola un correo en `correos_salientes` (patrón outbox, en la misma transacción que la inscripción) y se intenta enviar de inmediato con **Resend**. Si falla, queda pendiente para reintento con `pnpm correos:procesar` o con el cron diario `/api/cron/correos` de `vercel.json` (plan Hobby de Vercel permite una ejecución al día).
 - Variables necesarias: `CORREO_CANAL=resend`, `RESEND_API_KEY`, `CORREO_DESDE` (remitente con dominio verificado en Resend; también se acepta el alias `EMAIL_FROM`) y opcional `EMAIL_REPLY_TO`. Si no están configuradas, los correos quedan pendientes en la tabla; no se pierden.
 - La cola guarda solo la referencia (`inscripcionId`) y el radicado; el contenido del correo se arma al enviar consultando la inscripción en la BD. La plantilla de confirmación incluye **todos los datos del formulario** (programa, modalidad, datos personales, expedición, nacimiento, contacto y dirección), homologación, autorización, valor de inscripción, cuenta de pago y requisitos. La configuración oficial vive en `src/lib/admision/config.ts`: **$52.500 M/Cte**, Banco de Occidente cuenta de ahorros **04187381-1**, requisitos (documento ampliado, ICFES, diploma de bachiller, foto 3×4, recibo de consignación) y enlace a preguntas frecuentes.
 - En el detalle de cada inscripción del panel `/admisiones/[id]` se muestra el estado del correo (pendiente, enviado o error) y existe la acción **Reenviar correo** (con rate limit y registro en auditoría) para re-encolarlo.
@@ -136,8 +136,8 @@ Tablas principales: `roles`, `usuarios`, `usuarios_roles`, `departamentos`, `mun
 - **Ejecución**:
   - Manual: `pnpm sync:programas`.
   - Endpoint protegido: `GET`/`POST /api/cron/oferta` con `Authorization: Bearer <PROGRAMAS_SYNC_SECRET>` (o `CRON_SECRET`). Sin secreto o con token inválido responde 401/503.
-  - `vercel.json` agenda el cron cada 12 horas (`0 */12 * * *`). En otro hosting, programa ese endpoint cada 12 h.
-- **Variables**: `PROGRAMAS_API_URL` (por defecto `https://api-programas-cuac.vercel.app/carreras`), `PROGRAMAS_SYNC_SECRET`, `PROGRAMAS_SYNC_TTL_HOURS=12`. `/api/health` reporta `programasOferta`.
+  - `vercel.json` agenda el cron una vez al día (`0 5 * * *`, 00:00 hora Colombia), compatible con el plan Hobby de Vercel. En otro hosting, programa ese endpoint a diario.
+- **Variables**: `PROGRAMAS_API_URL` (por defecto `https://api-programas-cuac.vercel.app/carreras`), `PROGRAMAS_SYNC_SECRET`, `PROGRAMAS_SYNC_TTL_HOURS=24`. `/api/health` reporta `programasOferta`.
 - **Datos**: la API trae 25 programas (14 pregrados y 11 posgrados, versión `2026-2`). El nivel `educacion_continua` está en el enum y en la UI, pero la pestaña solo aparece si hay programas de ese nivel; hoy la API no los incluye.
 - **Imágenes**: se guardan `imagen` e `imagenR` tal como llegan de la API. Si existe `public/Carreras/<imagenR>`, se muestra localmente; si no, se usa un ícono de reemplazo (no se muestran enlaces roscos a `localhost`).
 - **Municipios y departamentos**: catálogo DIVIPOLA de Datos Abiertos Colombia (`src/data/divipola.json`: 33 departamentos y 1122 municipios). `pnpm db:seed` los carga/actualiza; el formulario usa selects agrupados por departamento para evitar errores de ortografía.

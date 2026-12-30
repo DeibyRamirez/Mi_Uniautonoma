@@ -1,5 +1,5 @@
 /**
- * Cron de sincronización de la oferta académica (cada 12 h).
+ * Cron de sincronización de la oferta académica (una vez al día).
  * Protegido con Bearer token: PROGRAMAS_SYNC_SECRET o CRON_SECRET (Vercel Cron).
  *
  * GET/POST /api/cron/oferta

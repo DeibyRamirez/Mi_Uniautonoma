@@ -9,7 +9,10 @@ import { obtenerUsuarioAdmisiones } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { auditoria, inscripciones } from '@/lib/db/schema';
 import { ESTADOS_REVISION } from '@/lib/admision/estados';
-import { encolarCorreoInscripcion } from '@/lib/email/outbox';
+import {
+  encolarCorreoInscripcion,
+  procesarCorreosPendientes,
+} from '@/lib/email/outbox';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export interface RevisionState {
@@ -195,6 +198,13 @@ export async function reenviarCorreoInscripcion(
       datos: { reenvio: true },
       ipHash,
     });
+
+    // Intenta enviarlo de inmediato; si falla queda en cola para el cron diario.
+    try {
+      await procesarCorreosPendientes({ limite: 5 });
+    } catch (error) {
+      console.error('[Admisiones] Error procesando correo reenviado:', error);
+    }
 
     revalidatePath(`/admisiones/${inscripcion.id}`);
     return { status: 'success', message: 'Correo encolado para envío.' };

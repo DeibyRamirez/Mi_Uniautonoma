@@ -1,5 +1,6 @@
 /**
- * Cron de envío de correos en cola (outbox → Resend). Cada 5 minutos.
+ * Cron de envío de correos en cola (outbox → Resend). Una vez al día como
+ * respaldo: el envío inicial se hace al registrar la inscripción.
  * Protegido con Bearer token (PROGRAMAS_SYNC_SECRET o CRON_SECRET).
  *
  * GET/POST /api/cron/correos

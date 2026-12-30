@@ -193,9 +193,9 @@ export async function estadoSincronizacionProgramas(): Promise<EstadoSincronizac
       ultimaEjecucion: ultima.finalizadaEn,
     };
   }
-  const ttlHoras = Number.parseInt(process.env.PROGRAMAS_SYNC_TTL_HOURS ?? '12', 10);
-  const ttlMs = (Number.isFinite(ttlHoras) && ttlHoras > 0 ? ttlHoras : 12) * 60 * 60 * 1000;
-  // La sincronización corre cada 12 h; se considera vencida tras dos ciclos sin éxito.
+  const ttlHoras = Number.parseInt(process.env.PROGRAMAS_SYNC_TTL_HOURS ?? '24', 10);
+  const ttlMs = (Number.isFinite(ttlHoras) && ttlHoras > 0 ? ttlHoras : 24) * 60 * 60 * 1000;
+  // La sincronización corre una vez al día; se considera vencida tras dos ciclos sin éxito.
   const vencida = !ultima.finalizadaEn || Date.now() - ultima.finalizadaEn.getTime() > ttlMs * 2;
   return {
     estado: vencida ? 'degradado' : 'ok',
