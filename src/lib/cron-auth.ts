@@ -3,12 +3,20 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { NextRequest } from 'next/server';
 
+/**
+ * Secretos aceptados. Vercel Cron envía `Authorization: Bearer <CRON_SECRET>`
+ * automáticamente si `CRON_SECRET` existe; `PROGRAMAS_SYNC_SECRET` permite
+ * invocaciones manuales. Se acepta cualquiera de los dos configurados.
+ */
+function secretosCron(): string[] {
+  return [
+    process.env.PROGRAMAS_SYNC_SECRET?.trim(),
+    process.env.CRON_SECRET?.trim(),
+  ].filter((valor): valor is string => Boolean(valor));
+}
+
 export function secretoCronConfigurado(): string | null {
-  return (
-    process.env.PROGRAMAS_SYNC_SECRET?.trim() ||
-    process.env.CRON_SECRET?.trim() ||
-    null
-  );
+  return secretosCron()[0] ?? null;
 }
 
 export type ResultadoCron =
@@ -16,12 +24,12 @@ export type ResultadoCron =
   | { ok: false; status: number; error: string };
 
 export function autorizarCron(request: NextRequest): ResultadoCron {
-  const esperado = secretoCronConfigurado();
-  if (!esperado) {
+  const esperados = secretosCron();
+  if (esperados.length === 0) {
     return {
       ok: false,
       status: 503,
-      error: 'PROGRAMAS_SYNC_SECRET (o CRON_SECRET) no está configurado',
+      error: 'CRON_SECRET (o PROGRAMAS_SYNC_SECRET) no está configurado',
     };
   }
 
@@ -33,9 +41,15 @@ export function autorizarCron(request: NextRequest): ResultadoCron {
     return { ok: false, status: 401, error: 'No autorizado' };
   }
 
-  const a = Buffer.from(token);
-  const b = Buffer.from(esperado);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) {
+  const recibido = Buffer.from(token);
+  const autorizado = esperados.some((esperado) => {
+    const candidato = Buffer.from(esperado);
+    return (
+      recibido.length === candidato.length &&
+      timingSafeEqual(recibido, candidato)
+    );
+  });
+  if (!autorizado) {
     return { ok: false, status: 401, error: 'No autorizado' };
   }
 

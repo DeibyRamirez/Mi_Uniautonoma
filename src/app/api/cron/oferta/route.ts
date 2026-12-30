@@ -11,6 +11,8 @@ import { autorizarCron, esInvocacionVercelCron } from '@/lib/cron-auth';
 import { sincronizarProgramas } from '@/lib/oferta/sync';
 
 export const dynamic = 'force-dynamic';
+// La API externa puede tardar hasta 10 s más el upsert en BD.
+export const maxDuration = 60;
 
 async function ejecutar(request: NextRequest): Promise<NextResponse> {
   const auth = autorizarCron(request);

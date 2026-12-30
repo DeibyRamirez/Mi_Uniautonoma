@@ -11,6 +11,8 @@ import { autorizarCron } from '@/lib/cron-auth';
 import { procesarCorreosPendientes } from '@/lib/email/outbox';
 
 export const dynamic = 'force-dynamic';
+// Envía hasta 20 correos en secuencia; evita cortes por el límite por defecto.
+export const maxDuration = 60;
 
 async function ejecutar(request: NextRequest): Promise<NextResponse> {
   const auth = autorizarCron(request);
