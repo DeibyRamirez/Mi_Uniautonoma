@@ -8,10 +8,6 @@ function envUrl(value: string | undefined, fallback: string): string {
   return clean ? clean : fallback;
 }
 
-const DATASAE_URL = envUrl(
-  process.env.NEXT_PUBLIC_DATASAE_URL,
-  "https://uniautonomacauca.datasae.co/",
-);
 const NOVA_URL = envUrl(
   process.env.NEXT_PUBLIC_NOVA_URL,
   "https://nova.uniautonoma.edu.co/",
@@ -21,12 +17,13 @@ const MOODLE_URL = envUrl(
   "https://moodle.uniautonoma.edu.co/login/index.php",
 );
 
+const PORTAL_URL = "https://portal.uniautonoma.edu.co/";
+
 export const siteConfig = {
-  portalUrl: "https://portal.uniautonoma.edu.co/",
+  portalUrl: PORTAL_URL,
   portalServicesUrl: "https://portal.uniautonoma.edu.co/servicios-2",
-  datasaeUrl: DATASAE_URL,
-  /** Deep link al carnet dentro de DataSAE. Cae a la raíz mientras TI lo confirme. */
-  datasaeCarnetUrl: envUrl(process.env.NEXT_PUBLIC_DATASAE_CARNET_URL, DATASAE_URL),
+  politicaDatosUrl: envUrl(process.env.NEXT_PUBLIC_POLITICA_DATOS_URL, PORTAL_URL),
+  terminosUrl: envUrl(process.env.NEXT_PUBLIC_TERMINOS_URL, PORTAL_URL),
   novaUrl: NOVA_URL,
   novaPqrsUrl: envUrl(
     process.env.NEXT_PUBLIC_NOVA_PQRS_URL,
@@ -44,7 +41,7 @@ export const siteConfig = {
   bibliotecaUrl: "https://biblioteca.uniautonoma.edu.co/",
 } as const;
 
-export const SERVICE_SLUGS = ["moodle", "datasae", "nova", "biblioteca"] as const;
+export const SERVICE_SLUGS = ["moodle", "nova", "biblioteca"] as const;
 export type ServiceSlug = (typeof SERVICE_SLUGS)[number];
 
 export interface ExternalService {
@@ -88,22 +85,6 @@ export const SERVICES: Record<ServiceSlug, ExternalService> = {
       "Entrega de trabajos",
     ],
     ctaLabel: "Abrir Moodle",
-  },
-  datasae: {
-    slug: "datasae",
-    name: "DataSAE",
-    domain: hostOf(DATASAE_URL),
-    url: DATASAE_URL,
-    eyebrow: "Sistema académico",
-    heading: "Autoservicio, horario y notas",
-    summary:
-      "Consulta tu horario, tus notas, tu carnet y los servicios académicos en el sistema oficial DataSAE.",
-    bullets: [
-      "Horario, salón y sede",
-      "Notas y estado académico",
-      "Carnet digital oficial",
-    ],
-    ctaLabel: "Abrir DataSAE",
   },
   nova: {
     slug: "nova",

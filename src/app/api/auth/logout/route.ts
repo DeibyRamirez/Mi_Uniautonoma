@@ -11,7 +11,7 @@ import { revokeToken } from '@/lib/google-oidc';
 import { getSessionFromCookie, limpiarCookiesSesion } from '@/lib/token-vault';
 import { validateRefreshToken } from '@/lib/miu-jwt';
 import { auditLog, AuditEvents } from '@/lib/audit';
-import { SESSION_COOKIE as DEMO_SESSION_COOKIE } from '@/lib/constants';
+import { LEGACY_DEMO_COOKIE } from '@/lib/constants';
 
 export async function POST(request: NextRequest) {
   const origin = getRequestOrigin(request);
@@ -53,9 +53,9 @@ export async function POST(request: NextRequest) {
     maxAge: 0,
   };
 
-  // Limpiar TODAS las cookies de sesión (producción, troceadas y demo)
+  // Limpiar cookies de sesión (cifrada, troceadas y la antigua cookie demo)
   limpiarCookiesSesion(response, isHttps);
-  response.cookies.set(DEMO_SESSION_COOKIE, '', cookieOptions);
+  response.cookies.set(LEGACY_DEMO_COOKIE, '', cookieOptions);
   response.cookies.delete('miu_oauth_state');
 
   // Audit log

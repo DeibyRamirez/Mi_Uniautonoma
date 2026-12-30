@@ -364,6 +364,10 @@ export function getDefaultPermissions(roles: MiuRole[]): MiuPermission[] {
     'tramites:read',
   ];
 
+  if (roles.includes('aspirante')) {
+    base.push('inscripcion:read', 'inscripcion:write', 'onboarding:read');
+  }
+
   if (roles.includes('docente')) {
     base.push('tramites:write');
   }

@@ -6,6 +6,13 @@
 
 import { NextResponse } from 'next/server';
 import { getPublicJWK } from '@/lib/miu-jwt';
+import { pingDatabase } from '@/lib/db';
+import { estadoSincronizacionProgramas } from '@/lib/oferta/queries';
+import { checkStorage } from '@/lib/storage';
+
+export const dynamic = 'force-dynamic';
+
+type DependencyStatus = 'unknown' | 'ok' | 'degraded' | 'down';
 
 export async function GET() {
   const checks = {
@@ -14,8 +21,11 @@ export async function GET() {
     version: process.env.npm_package_version || 'unknown',
     environment: process.env.NODE_ENV || 'development',
     dependencies: {
-      jwtKeys: 'unknown' as 'ok' | 'degraded' | 'down',
-      googleOIDC: 'unknown' as 'ok' | 'degraded' | 'down',
+      jwtKeys: 'unknown' as DependencyStatus,
+      googleOIDC: 'unknown' as DependencyStatus,
+      database: 'unknown' as DependencyStatus,
+      objectStorage: 'unknown' as DependencyStatus,
+      programasOferta: 'unknown' as DependencyStatus,
     },
   };
 
@@ -40,6 +50,30 @@ export async function GET() {
     checks.dependencies.googleOIDC = 'ok';
   } catch {
     checks.dependencies.googleOIDC = 'degraded';
+  }
+
+  // Verificar conexión a Lakebase Postgres (Neon)
+  try {
+    await pingDatabase();
+    checks.dependencies.database = 'ok';
+  } catch {
+    checks.dependencies.database = 'down';
+  }
+
+  // Verificar acceso al bucket privado de Neon Object Storage
+  try {
+    await checkStorage();
+    checks.dependencies.objectStorage = 'ok';
+  } catch {
+    checks.dependencies.objectStorage = 'down';
+  }
+
+  // Verificar que la sincronización de la oferta académica esté al día
+  try {
+    const sync = await estadoSincronizacionProgramas();
+    checks.dependencies.programasOferta = sync.estado === 'ok' ? 'ok' : 'degraded';
+  } catch {
+    checks.dependencies.programasOferta = 'down';
   }
 
   // Determinar status general

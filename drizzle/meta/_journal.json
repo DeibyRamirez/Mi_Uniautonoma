@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797974651663,
+      "tag": "0000_initial_admision",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797976707018,
+      "tag": "0001_identidad_academico_pagos",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797976711432,
+      "tag": "0002_funciones_actualizado_en",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798040873669,
+      "tag": "0003_programas_api_divipola_admision",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798040921133,
+      "tag": "0004_limpiar_columnas_antiguas_admision",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798049863236,
+      "tag": "0005_admin_revision_correos",
+      "breakpoints": true
+    }
+  ]
+}

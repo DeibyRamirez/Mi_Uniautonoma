@@ -57,8 +57,8 @@ export interface MiuJWTPayload extends JWTPayload {
   name: string;
   /** Foto de perfil */
   picture?: string;
-  /** Hosted domain verificado */
-  hd: 'uniautonoma.edu.co';
+  /** Hosted domain verificado (null para cuentas con credenciales asignadas) */
+  hd: string | null;
   /** Roles/permisos en TU sistema */
   roles: MiuRole[];
   /** Permisos granulares calculados */
@@ -76,9 +76,11 @@ export interface MiuJWTPayload extends JWTPayload {
 }
 
 export type MiuRole =
+  | 'aspirante'
   | 'estudiante'
   | 'docente'
   | 'administrativo'
+  | 'admisiones'
   | 'admin'
   | 'superadmin';
 
@@ -95,6 +97,9 @@ export type MiuPermission =
   | 'bienestar:read'
   | 'tramites:read'
   | 'tramites:write'
+  | 'inscripcion:read'
+  | 'inscripcion:write'
+  | 'onboarding:read'
   | 'admin:users:read'
   | 'admin:users:write'
   | 'admin:roles:read'
@@ -118,8 +123,8 @@ export interface MiuUser {
   roles: MiuRole[];
   /** Permisos calculados */
   permissions: MiuPermission[];
-  /** Hosted domain */
-  hd: 'uniautonoma.edu.co';
+  /** Hosted domain (null para cuentas con credenciales asignadas) */
+  hd: string | null;
   /** Último login (ISO 8601) */
   lastLoginAt: string;
 }
@@ -217,9 +222,11 @@ export interface ThirdPartySystemConfig {
 
 export function isMiuRole(role: string): role is MiuRole {
   return [
+    'aspirante',
     'estudiante',
     'docente',
     'administrativo',
+    'admisiones',
     'admin',
     'superadmin',
   ].includes(role);
@@ -239,6 +246,9 @@ export function isMiuPermission(perm: string): perm is MiuPermission {
     'bienestar:read',
     'tramites:read',
     'tramites:write',
+    'inscripcion:read',
+    'inscripcion:write',
+    'onboarding:read',
     'admin:users:read',
     'admin:users:write',
     'admin:roles:read',
@@ -260,6 +270,10 @@ export function getDefaultPermissions(roles: MiuRole[]): MiuPermission[] {
     'bienestar:read',
     'tramites:read',
   ];
+
+  if (roles.includes('aspirante')) {
+    base.push('inscripcion:read', 'inscripcion:write', 'onboarding:read');
+  }
 
   if (roles.includes('docente')) {
     base.push('tramites:write');

@@ -5,9 +5,8 @@
  * llamarse `proxy`. El proxy siempre corre en el runtime de Node.js, así que
  * puede usar `node:crypto` a través de `miu-jwt`.
  *
- * Soporta DOS tipos de sesión:
- * 1. Producción: miu_session (JWT RS256 cifrado con AES-256-GCM, opcionalmente troceado)
- * 2. Demo/Legacy: miu_demo_session (base64 simple, compatibilidad)
+ * Única sesión válida: miu_session (JWT RS256 cifrado con AES-256-GCM,
+ * opcionalmente troceado). El antiguo acceso demo fue eliminado.
  */
 
 import { NextResponse } from 'next/server';
@@ -24,9 +23,7 @@ import {
   validateRefreshToken,
   signAccessToken,
   userFromPayload,
-  getDefaultPermissions,
 } from '@/lib/miu-jwt';
-import { decodeSession, SESSION_COOKIE as DEMO_SESSION_COOKIE } from '@/lib/session';
 import type { MiuSession } from '@/types/auth';
 
 // Diagnóstico: ponlo en false para silenciar los logs.
@@ -41,6 +38,7 @@ const log = (...args: unknown[]) => {
 
 const PUBLIC_PATHS = [
   '/login',
+  '/admision',
   '/offline',
   '/api/auth/login',
   '/api/auth/callback',
@@ -74,7 +72,7 @@ interface SesionUnificada {
     picture?: string;
     roles: string[];
     permissions: string[];
-    hd: string;
+    hd: string | null;
     lastLoginAt: string;
   };
   accessToken: string;
@@ -82,8 +80,7 @@ interface SesionUnificada {
   accessExpiresAt: number;
   refreshExpiresAt: number;
   sessionId: string;
-  isDemo: boolean;
-  /** Presente solo en sesiones de producción, para poder renovarlas. */
+  /** Presente siempre: permite renovar la sesión. */
   produccion?: MiuSession;
 }
 
@@ -104,7 +101,6 @@ function desdeProduccion(session: MiuSession): SesionUnificada {
     accessExpiresAt: session.accessExpiresAt,
     refreshExpiresAt: session.refreshExpiresAt,
     sessionId: session.sessionId,
-    isDemo: false,
     produccion: session,
   };
 }
@@ -118,37 +114,11 @@ async function getUnifiedSession(cookieHeader: string | null): Promise<SesionUni
   const cookies = parseCookieHeader(cookieHeader);
   log('cookies recibidas:', Object.keys(cookies));
 
-  // 1. Sesión de producción (cifrada, posiblemente troceada)
+  // Sesión cifrada (posiblemente troceada)
   const session = await getSessionFromCookie(cookieHeader);
   if (session) {
-    log('sesión de producción descifrada para', session.user.email);
+    log('sesión descifrada para', session.user.email);
     return desdeProduccion(session);
-  }
-
-  // 2. Sesión demo (legacy base64)
-  const demoSessionCookie = cookies[DEMO_SESSION_COOKIE];
-  if (demoSessionCookie) {
-    const demoUser = decodeSession(demoSessionCookie);
-    if (demoUser) {
-      const roles =
-        demoUser.role === 'Estudiante' ? ['estudiante'] : [demoUser.role.toLowerCase()];
-      return {
-        user: {
-          id: `demo-${demoUser.email}`,
-          email: demoUser.email,
-          name: demoUser.name,
-          roles,
-          permissions: getDefaultPermissions(roles as never),
-          hd: 'uniautonoma.edu.co',
-          lastLoginAt: new Date().toISOString(),
-        },
-        accessToken: `demo-${demoUser.email}`,
-        accessExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
-        refreshExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
-        sessionId: `demo-${demoUser.email}`,
-        isDemo: true,
-      };
-    }
   }
 
   return null;
@@ -169,7 +139,7 @@ async function getUnifiedSession(cookieHeader: string | null): Promise<SesionUni
 async function renovarSesion(
   sesion: SesionUnificada
 ): Promise<{ sesion: SesionUnificada; cookies: { name: string; value: string }[] } | null> {
-  if (sesion.isDemo || !sesion.produccion?.refreshToken) return null;
+  if (!sesion.produccion?.refreshToken) return null;
 
   try {
     const payload = await validateRefreshToken(sesion.produccion.refreshToken);
@@ -233,8 +203,7 @@ function responderConIdentidad({
   requestHeaders.set('x-user-roles', sesion.user.roles.join(','));
   requestHeaders.set('x-user-permissions', sesion.user.permissions.join(','));
   requestHeaders.set('x-session-id', sesion.sessionId);
-  requestHeaders.set('x-user-hd', sesion.user.hd);
-  requestHeaders.set('x-is-demo', sesion.isDemo ? 'true' : 'false');
+  requestHeaders.set('x-user-hd', sesion.user.hd ?? '');
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
 
@@ -276,7 +245,7 @@ export async function proxy(request: NextRequest) {
 
   log('request a', pathname);
 
-  // 2. Obtener sesión (producción O demo)
+  // 2. Obtener sesión cifrada
   const cookieHeader = request.headers.get('cookie');
   const sesion = await getUnifiedSession(cookieHeader);
 
@@ -287,17 +256,7 @@ export async function proxy(request: NextRequest) {
 
   const isHttps = request.nextUrl.protocol === 'https:';
 
-  // 3. Sesión demo: solo comprobar expiración
-  if (sesion.isDemo) {
-    if (sesion.accessExpiresAt < Date.now()) {
-      log('REDIRECT a /login: sesión demo expirada');
-      return redirectToLogin(request);
-    }
-
-    return responderConIdentidad({ request, sesion, isHttps });
-  }
-
-  // 4. Sesión de producción: validar firma, exp y claims
+  // 3. Validar firma, exp y claims del access token
   try {
     await validateAccessToken(sesion.accessToken);
   } catch (error) {

@@ -8,8 +8,8 @@ import {
 } from "@/lib/links";
 
 describe("registro central de enlaces", () => {
-  it("expone los tres servicios externos conectados en la base", () => {
-    expect([...SERVICE_SLUGS]).toEqual(["moodle", "datasae", "nova"]);
+  it("expone los servicios externos activos (sin DataSAE)", () => {
+    expect([...SERVICE_SLUGS]).toEqual(["moodle", "nova", "biblioteca"]);
     for (const slug of SERVICE_SLUGS) {
       const service = SERVICES[slug];
       expect(service.name.length).toBeGreaterThan(2);
@@ -18,11 +18,12 @@ describe("registro central de enlaces", () => {
       expect(service.ctaLabel.startsWith("Abrir ")).toBe(true);
       expect(service.bullets.length).toBeGreaterThanOrEqual(3);
     }
+    expect(getService("datasae")).toBeUndefined();
   });
 
   it("devuelve el servicio por slug y undefined si no existe", () => {
     expect(getService("moodle")?.name).toBe("Moodle");
-    expect(getService("datasae")?.name).toBe("DataSAE");
+    expect(getService("nova")?.name).toBe("NOVA");
     expect(getService("no-existe")).toBeUndefined();
   });
 
@@ -32,9 +33,9 @@ describe("registro central de enlaces", () => {
     expect(siteConfig.novaUrl.startsWith("https://")).toBe(true);
   });
 
-  it("el carnet cae a la raíz de DataSAE cuando no hay deep link propio", () => {
-    expect(siteConfig.datasaeCarnetUrl.startsWith("https://")).toBe(true);
-    expect(siteConfig.datasaeUrl).toContain("datasae.co");
+  it("ya no expone configuración de DataSAE", () => {
+    expect("datasaeUrl" in siteConfig).toBe(false);
+    expect("datasaeCarnetUrl" in siteConfig).toBe(false);
   });
 
   it("extrae el dominio mostrado al usuario", () => {

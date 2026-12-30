@@ -12,19 +12,12 @@ import {
   getGoogleUserInfo,
 } from '@/lib/google-oidc';
 import { PKCEStore } from '@/lib/pkce-store';
-import { signTokenPair, getDefaultPermissions } from '@/lib/miu-jwt';
+import { signTokenPair } from '@/lib/miu-jwt';
 import { encryptSession, construirCookiesSesion, getCookieOptions } from '@/lib/token-vault';
 import { auditLog, AuditEvents } from '@/lib/audit';
-import type { MiuUser, MiuRole } from '@/types/auth';
-
-// ==========================================
-// Mapeo de roles (extensible para futuro)
-// ==========================================
-
-function resolveRoles(email: string): MiuRole[] {
-  const roles: MiuRole[] = ['estudiante'];
-  return roles;
-}
+import { asegurarUsuarioGoogle, aMiuUser, registrarAcceso } from '@/lib/auth/users';
+import { rutaInicioPorRoles } from '@/lib/auth';
+import type { MiuUser } from '@/types/auth';
 
 // ==========================================
 // Handler Principal
@@ -87,19 +80,19 @@ export async function GET(request: NextRequest) {
     // 5. Validar ID Token
     const claims = await validateGoogleIdToken(googleTokens.id_token, pkceData.nonce);
 
-    // 6. Roles
-    const roles = resolveRoles(claims.email);
+    // 6. Usuario y roles desde base de datos (nunca asumidos por el correo)
+    const usuario = await asegurarUsuarioGoogle({
+      email: claims.email,
+      name: claims.name,
+      givenName: claims.given_name,
+      familyName: claims.family_name,
+    });
+    await registrarAcceso(usuario.id);
 
     // 7. Construir usuario Mi Uniautónoma
     const miuUser: MiuUser = {
-      id: claims.sub,
-      email: claims.email,
-      name: claims.name,
+      ...aMiuUser(usuario),
       picture: claims.picture,
-      hd: claims.hd as 'uniautonoma.edu.co',
-      roles,
-      permissions: getDefaultPermissions(roles),
-      lastLoginAt: new Date().toISOString(),
     };
 
     // 8. Firmar TU JWT (access + refresh)
@@ -125,9 +118,10 @@ export async function GET(request: NextRequest) {
       cookiesSesion.length
     );
 
-    // 11. Redirect a página original (o home)
+    // 11. Redirect a página original (o home según rol)
     const redirectUrl = pkceData.redirectUrl || '/';
-    const response = NextResponse.redirect(new URL(redirectUrl, origin), 302);
+    const destino = redirectUrl === '/' ? rutaInicioPorRoles(usuario.roles) : redirectUrl;
+    const response = NextResponse.redirect(new URL(destino, origin), 302);
 
     // 12. Set cookie HttpOnly segura (una o varias si no cabe en 4096 bytes)
     const cookieOpts = getCookieOptions(isHttps);

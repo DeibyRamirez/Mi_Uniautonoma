@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Heart, HeartHandshake } from "lucide-react";
+import { ArrowUpRight, Heart } from "lucide-react";
+import Quimerito from "@/components/ui/Quimerito";
 import { siteConfig } from "@/lib/links";
 
 export const metadata: Metadata = {
@@ -28,10 +29,14 @@ export default function BienestarPage() {
         </span>
       </header>
 
-      <section className="card mt-5 rounded-[22px] px-5 pb-5 pt-6 text-center">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-[22px] bg-peach text-brand-orange">
-          <HeartHandshake size={28} strokeWidth={1.8} aria-hidden="true" />
-        </span>
+      <section className="card mt-5 rounded-[22px] px-5 pb-5 pt-4 text-center">
+        <div className="mx-auto flex w-[200px] items-end justify-center rounded-[28px] bg-lavender pt-4">
+          <Quimerito
+            variant="descanso"
+            className="w-[168px] drop-shadow-[0_12px_22px_rgba(59,30,138,0.16)]"
+            sizes="168px"
+          />
+        </div>
         <h2 className="mt-4 text-[17px] font-bold tracking-[-0.01em] text-ink">
           Módulo en preparación
         </h2>

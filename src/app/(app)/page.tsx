@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ArrowUpRight,
   BookOpen,
@@ -13,9 +14,11 @@ import {
   Star,
   type LucideIcon,
 } from "lucide-react";
-import DecorativeSquares from "@/components/ui/DecorativeSquares";
 import NewsCarousel from "@/components/news/NewsCarousel";
-import { requireUser } from "@/lib/auth";
+import AspiranteOnboarding from "@/components/onboarding/AspiranteOnboarding";
+import Quimerito from "@/components/ui/Quimerito";
+import { esAspirante, requireUser, tieneRolAdmision } from "@/lib/auth";
+import { obtenerUsuarioPorId } from "@/lib/auth/users";
 import { siteConfig } from "@/lib/links";
 import { getLatestNews } from "@/lib/news";
 import { cn, getAvatarLetter } from "@/lib/utils";
@@ -101,7 +104,14 @@ function QuickActionCard({
 
 export default async function HomePage() {
   const user = await requireUser();
+  if (tieneRolAdmision(user.roles)) redirect('/admisiones');
   const news = await getLatestNews(6);
+  const mostrarOnboarding = esAspirante(user);
+  let onboardingVisto = true;
+  if (mostrarOnboarding) {
+    const usuario = await obtenerUsuarioPorId(user.id);
+    onboardingVisto = Boolean(usuario?.onboardingAspiranteVistoEn);
+  }
 
   return (
     <div className="screen lg:pb-10">
@@ -121,31 +131,38 @@ export default async function HomePage() {
         </Link>
       </header>
 
+      {mostrarOnboarding && <AspiranteOnboarding autoOpen={!onboardingVisto} />}
+
       <div className="mt-4 grid gap-0 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start lg:gap-6">
         <div className="min-w-0">
-          {/* Tarjeta principal: en lugar de una clase inventada, lleva a DataSAE */}
+          {/* Tarjeta principal: registro de aspirantes */}
           <section className="hero-gradient relative overflow-hidden rounded-[22px] p-5 text-white shadow-[0_14px_30px_rgba(59,30,138,0.22)] lg:p-6">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/[0.07]"
             />
             <span className="pill bg-peach-strong text-brand-orange-dark">
-              Próxima clase
+              Admisiones
             </span>
-            <h2 className="relative mt-3 max-w-[270px] text-[21px] font-bold leading-[1.18] tracking-[-0.015em] lg:max-w-[400px] lg:text-[26px]">
-              Tu horario está en DataSAE
+            <h2 className="relative mt-3 max-w-[210px] text-[21px] font-bold leading-[1.18] tracking-[-0.015em] sm:max-w-[260px] lg:max-w-[368px] lg:text-[26px]">
+              ¿Quieres ser parte de la familia Uniautónoma?
             </h2>
-            <p className="relative mt-1.5 max-w-[270px] text-[12px] leading-[1.5] text-white/80 lg:max-w-[380px] lg:text-[13px]">
-              Consulta tu próxima clase, salón y sede en el sistema académico
-              oficial.
+            <p className="relative mt-1.5 max-w-[205px] text-[12px] leading-[1.5] text-white/80 sm:max-w-[250px] lg:max-w-[350px] lg:text-[13px]">
+              Inicia tu inscripción como aspirante y conoce el paso a paso de tu
+              proceso.
             </p>
             <Link
-              href="/servicio/datasae"
+              href="/admision"
               className="btn btn-white relative mt-4 h-[42px] rounded-[14px] text-[13px] lg:mt-5 lg:w-auto lg:px-6"
             >
-              Abrir DataSAE
+              Inscribirme
               <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
+            <Quimerito
+              variant="descanso"
+              className="absolute -bottom-2 right-1 z-0 w-[96px] drop-shadow-[0_10px_20px_rgba(20,8,60,0.35)] sm:w-[132px] lg:w-[120px]"
+              sizes="(max-width: 640px) 96px, 132px"
+            />
           </section>
 
           {/* Evaluación Docente */}
@@ -174,7 +191,7 @@ export default async function HomePage() {
             <QuickActionCard
               icon={IdCard}
               title="Carnet digital"
-              subtitle="Consulta en DataSAE"
+              subtitle="Próximamente"
               href="/carnet"
               cta="Abrir"
               variant="orange"

@@ -10,6 +10,7 @@ import {
   MessagesSquare,
   Search,
 } from "lucide-react";
+import Quimerito from "@/components/ui/Quimerito";
 import { siteConfig } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
@@ -142,10 +143,12 @@ export default function TramitesView() {
           </div>
         </div>
       ) : (
-        <div className="card mt-4 flex flex-col items-center rounded-[18px] px-6 py-8 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-lavender text-brand-purple">
-            <Clock size={24} strokeWidth={1.8} aria-hidden="true" />
-          </span>
+        <div className="card mt-4 flex flex-col items-center rounded-[18px] px-6 py-7 text-center">
+          <Quimerito
+            variant="descanso"
+            className="w-[124px] drop-shadow-[0_10px_20px_rgba(59,30,138,0.14)]"
+            sizes="124px"
+          />
           <p className="mt-3 text-[13.5px] font-semibold text-ink">
             Aún no hay historial para mostrar
           </p>

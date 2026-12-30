@@ -63,9 +63,10 @@ export default async function PerfilPage() {
           aria-hidden="true"
         />
         <p>
-          <strong className="font-semibold text-ink">Modo demostración:</strong>{" "}
-          el acceso con Google institucional y el JWT de NOVA se conectarán con
-          TI. Esta sesión no contiene datos académicos reales.
+          <strong className="font-semibold text-ink">Tu cuenta:</strong> el
+          acceso y los roles son asignados por la Universidad. Si necesitas
+          actualizar tus datos o credenciales, comunícate con la oficina de
+          admisiones.
         </p>
       </div>
 

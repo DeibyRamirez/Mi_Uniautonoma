@@ -6,7 +6,6 @@ import {
   Check,
   ExternalLink,
   GlobeLock,
-  GraduationCap,
   MessagesSquare,
   X,
   type LucideIcon,
@@ -20,7 +19,6 @@ import {
 
 const SERVICE_ICONS: Record<ServiceSlug, LucideIcon> = {
   moodle: BookOpen,
-  datasae: GraduationCap,
   nova: MessagesSquare,
   biblioteca: BookOpen,
 };

@@ -43,3 +43,25 @@ export function getRequestOrigin(request: Request): string {
     return "http://localhost:3000";
   }
 }
+
+/** Solo permite rutas internas relativas (evita open redirect). */
+export function safeRedirectPath(
+  value: string | null | undefined,
+  fallback = "/",
+): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+    return fallback;
+  }
+  return value;
+}
+
+/** Verifica que un POST provenga del mismo origen (defensa CSRF). */
+export function isSameOriginRequest(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  try {
+    return new URL(origin).origin === new URL(getRequestOrigin(request)).origin;
+  } catch {
+    return false;
+  }
+}

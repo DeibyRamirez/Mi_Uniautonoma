@@ -14,8 +14,7 @@
  *
  * - `oauth-redirect`: el sistema expone un endpoint propio que inicia OAuth2
  *   contra Google. Al abrirlo se salta su formulario de login y va directo a
- *   Google, que reutiliza la sesión abierta. No inyectamos nada: usamos su
- *   endpoint oficial tal cual. DataSAE funciona así.
+ *   Google, que reutiliza la sesión abierta.
  *
  * - `manual`: el sistema tiene login propio (usuario/contraseña, LDAP, Koha…).
  *   Se abre su URL y el usuario se autentica allí. No se le pasa ningún dato.
@@ -70,28 +69,6 @@ export const THIRD_PARTY_SYSTEMS: ThirdPartySystem[] = [
     launch: { mode: 'new-tab' },
     enabled: true,
     order: 1,
-  },
-  {
-    id: 'autoservicio',
-    name: 'Autoservicio',
-    description: 'Notas y horario · DataSAE',
-    icon: 'graduation-cap',
-    category: 'academico',
-    /**
-     * DataSAE (Symfony) expone `/connect/google`, que responde 302 hacia Google
-     * con su `client_id` y su `state` (guardado en la sesión PHP). Abriendo ese
-     * endpoint se omite su formulario y, si el usuario ya tiene sesión de Google,
-     * entra sin escribir credenciales. Es su flujo oficial: no inyectamos nada.
-     */
-    auth: 'oauth-redirect',
-    sso: {
-      // El host real es datasae (uniautonomacauca.datasae.co), no "datasafe".
-      baseUrl: 'https://uniautonomacauca.datasae.co',
-      loginPath: '/siga_new/web/app.php/connect/google',
-    },
-    launch: { mode: 'new-tab' },
-    enabled: true,
-    order: 2,
   },
   {
     id: 'nova',

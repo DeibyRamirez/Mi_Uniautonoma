@@ -7,7 +7,6 @@ import { ExternalLink, Loader2, Search, X, type LucideIcon } from "lucide-react"
 import {
   BookOpen,
   CircleDollarSign,
-  GraduationCap,
   Library,
   MessagesSquare,
   Star,
@@ -35,14 +34,6 @@ const ITEMS: DirectoryItem[] = [
     description: "Cursos y tareas",
     icon: BookOpen,
     href: "/servicio/moodle",
-    tabs: ["todos"],
-  },
-  {
-    id: "autoservicio",
-    name: "Autoservicio",
-    description: "Notas y horario · DataSAE",
-    icon: GraduationCap,
-    href: "/servicio/datasae",
     tabs: ["todos"],
   },
   {
@@ -130,7 +121,7 @@ export default function ServicesDirectory({ userEmail }: ServicesDirectoryProps)
 
   // Handler para lanzar un sistema externo.
   // - google-session (NOVA): abre con login_hint y reutiliza la sesión de Google.
-  // - manual (Moodle, DataSAE, Biblioteca…): abre su URL sin pasarle datos.
+  // - manual (Moodle, Biblioteca…): abre su URL sin pasarle datos.
   const handleLaunch = async (item: DirectoryItem) => {
     const system = getEnabledSystems().find((s) => s.id === item.id);
 

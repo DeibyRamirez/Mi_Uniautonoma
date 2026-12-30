@@ -589,3 +589,159 @@
     box-shadow: 0 2px 6px rgba(59, 30, 138, 0.08);
   }
 }
+
+/* ==========================================
+   Onboarding del aspirante
+   ========================================== */
+
+@keyframes miu-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes miu-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes miu-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes miu-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.5deg);
+  }
+}
+
+.miu-onboarding-backdrop {
+  animation: miu-backdrop-in 0.22s ease-out both;
+}
+
+.miu-onboarding-sheet {
+  animation: miu-sheet-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.miu-onboarding-step {
+  animation: miu-fade-up 0.32s ease-out both;
+}
+
+.miu-onboarding-icon {
+  animation: miu-float 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miu-onboarding-backdrop,
+  .miu-onboarding-sheet,
+  .miu-onboarding-step,
+  .miu-onboarding-icon {
+    animation: none !important;
+  }
+}
+
+/* ==========================================
+   Admisión: bento grid y formulario por fases
+   ========================================== */
+
+@keyframes miu-bento-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes miu-step-forward {
+  from {
+    opacity: 0;
+    transform: translateX(38px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes miu-step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-38px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.miu-bento-card {
+  animation: miu-bento-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.miu-step-forward {
+  animation: miu-step-forward 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.miu-step-back {
+  animation: miu-step-back 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.miu-step-title {
+  animation: miu-fade-up 0.28s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miu-bento-card,
+  .miu-step-forward,
+  .miu-step-back,
+  .miu-step-title {
+    animation: none !important;
+  }
+}
+
+/* ==========================================
+   Quimerito, mascota guía
+   ========================================== */
+
+@keyframes miu-mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.miu-mascot-float {
+  animation: miu-mascot-float 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miu-mascot-float {
+    animation: none !important;
+  }
+}

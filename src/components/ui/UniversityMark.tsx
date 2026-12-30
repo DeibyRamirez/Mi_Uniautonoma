@@ -22,7 +22,7 @@ export default function UniversityMark({
       priority={priority}
       sizes="140px"
       draggable={false}
-      className={cn("h-auto w-[104px] select-none", className)}
+      className={cn("h-auto select-none", className ?? "w-[104px]")}
     />
   );
 }

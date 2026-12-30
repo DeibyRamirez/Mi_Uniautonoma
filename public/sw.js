@@ -1,14 +1,15 @@
 /* Mi Uniautónoma · Service Worker (PWA)
  * Estrategia:
  *  - Shell estático (/offline, manifest, iconos) precargado en install.
- *  - Navegación: red primero; si falla, caché de la página o /offline.
+ *  - Navegación: SIEMPRE red; si falla, /offline. No se cachean páginas HTML
+ *    porque son personalizadas por sesión (aspirante/estudiante) y podrían
+ *    filtrar datos entre usuarios del mismo dispositivo.
  *  - Estáticos de Next (_next/static) e iconos: caché primero.
  *  - Imágenes remotas (noticias): stale-while-revalidate.
  *  - API de autenticación y peticiones que no son GET: siempre a la red.
  */
-const VERSION = "miu-pwa-v2";
+const VERSION = "miu-pwa-v4";
 const STATIC_CACHE = `${VERSION}-static`;
-const PAGE_CACHE = `${VERSION}-pages`;
 const IMAGE_CACHE = `${VERSION}-images`;
 const PRECACHE = [
   "/offline",
@@ -17,6 +18,7 @@ const PRECACHE = [
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png",
+  "/images/quimerito/descanso.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -35,7 +37,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      const keep = new Set([STATIC_CACHE, PAGE_CACHE, IMAGE_CACHE]);
+      const keep = new Set([STATIC_CACHE, IMAGE_CACHE]);
       await Promise.all(
         keys.filter((key) => !keep.has(key)).map((key) => caches.delete(key)),
       );
@@ -55,21 +57,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Navegación (documentos HTML): red primero, luego caché, luego /offline.
+  // Navegación (documentos HTML): siempre red; si falla, /offline.
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
         try {
-          const response = await fetch(request);
-          if (response.ok && url.origin === self.location.origin) {
-            const cache = await caches.open(PAGE_CACHE);
-            cache.put(request, response.clone());
-          }
-          return response;
+          return await fetch(request);
         } catch {
-          const pages = await caches.open(PAGE_CACHE);
-          const cached = await pages.match(request);
-          if (cached) return cached;
           const fallback = await caches.match("/offline");
           if (fallback) return fallback;
           return new Response("Sin conexión", {

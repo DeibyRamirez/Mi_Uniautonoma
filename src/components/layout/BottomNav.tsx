@@ -85,8 +85,8 @@ export default function BottomNav() {
       </div>
 
       <div className="mt-auto hidden rounded-[16px] bg-lavender px-3.5 py-3 text-[10.5px] leading-[1.55] text-muted lg:block">
-        <p className="font-semibold text-ink">Versión de demostración</p>
-        <p className="mt-0.5">Sin datos académicos reales.</p>
+        <p className="font-semibold text-ink">Mi Uniautónoma</p>
+        <p className="mt-0.5">Registro de aspirantes y servicios institucionales.</p>
       </div>
     </nav>
   );
